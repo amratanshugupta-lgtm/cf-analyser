@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codeforces Performance Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <!-- Header & Search -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-indigo-400">Codeforces Analyzer & Recommender</h1>
+      <p class="text-slate-400 mt-1">Analyze your DSA weak spots and get tailored upsolving problems</p>
+    </div>
+
+    <form id="searchForm" class="flex gap-3 max-w-xl mx-auto mb-8">
+      <input
+        id="handleInput"
+        type="text"
+        placeholder="Enter Codeforces handle (e.g., tourist)"
+        required
+        class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500"
+      />
+      <button
+        type="submit"
+        class="bg-indigo-600 hover:bg-indigo-500 px-6 py-3 rounded-lg font-semibold transition"
+      >
+        Analyze
+      </button>
+    </form>
+    <!-- 1-Click Demo Handles -->
+    <div class="flex flex-wrap justify-center items-center gap-2 mb-8 text-sm">
+      <span class="text-slate-500">Try an example:</span>
+      <button type="button" data-handle="tourist" class="demo-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full transition">tourist</button>
+      <button type="button" data-handle="Benq" class="demo-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full transition">Benq</button>
+      <button type="button" data-handle="jiangly" class="demo-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full transition">jiangly</button>
+      <button type="button" data-handle="AnShu_77" class="demo-btn bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-700 text-indigo-300 px-3 py-1 rounded-full transition">AnShu_77 (Me)</button>
+    </div>
+
+    <!-- Status / Error -->
+    <div id="statusMsg" class="text-center text-slate-400 hidden mb-6"></div>
+
+    <!-- Dashboard (Hidden until loaded) -->
+    <div id="dashboard" class="hidden space-y-8">
+      <!-- Profile Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <p class="text-xs text-slate-400 uppercase">Current Rating</p>
+          <p id="statRating" class="text-2xl font-bold text-indigo-400 mt-1">-</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <p class="text-xs text-slate-400 uppercase">Max Rating</p>
+          <p id="statMaxRating" class="text-2xl font-bold text-emerald-400 mt-1">-</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <p class="text-xs text-slate-400 uppercase">Rank</p>
+          <p id="statRank" class="text-2xl font-bold capitalize text-amber-400 mt-1">-</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <p class="text-xs text-slate-400 uppercase">Unique Solved</p>
+          <p id="statSolved" class="text-2xl font-bold text-sky-400 mt-1">-</p>
+        </div>
+      </div>
+
+      <!-- Rating History Line Chart -->
+      <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-semibold">Contest Rating History</h2>
+          <span id="contestCountBadge" class="text-xs text-slate-400"></span>
+        </div>
+        <div id="ratingHistoryWrap" class="h-64">
+          <canvas id="ratingHistoryChart"></canvas>
+        </div>
+        <p id="noRatingMsg" class="hidden text-sm text-slate-400 text-center py-10">
+          No rated contests found for this handle yet.
+        </p>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <h2 class="text-lg font-semibold mb-4">Problems Solved by Rating</h2>
+          <canvas id="ratingChart"></canvas>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <h2 class="text-lg font-semibold mb-4">Top Solved Tags</h2>
+          <canvas id="tagsChart"></canvas>
+        </div>
+      </div>
+
+     <!-- Verdicts Chart + Weak Tags side-by-side -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <h2 class="text-lg font-semibold mb-4">Submission Verdicts</h2>
+          <div class="max-h-64 flex justify-center">
+            <canvas id="verdictChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <h2 class="text-lg font-semibold mb-3">Weakest Tags (Lowest Accuracy)</h2>
+          <p class="text-xs text-slate-400 mb-4">Topics with at least 3 attempts, ranked by lowest solve rate.</p>
+          <div id="weakTagsList" class="flex flex-wrap gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Recommended Problems -->
+      <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-semibold">Recommended Upsolving Problems</h2>
+            <p id="recSubtitle" class="text-sm text-slate-400"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Active Tag Pill (hidden until a weak tag is clicked) -->
+            <button id="clearTagBtn" type="button" class="hidden items-center gap-1 bg-indigo-950 border border-indigo-600 text-indigo-300 text-xs px-3 py-1.5 rounded-lg hover:bg-indigo-900 transition">
+              Tag: <span id="activeTagName" class="font-semibold"></span> ✕
+            </button>
+
+            <!-- Difficulty Offset Dropdown -->
+            <select id="offsetSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg focus:outline-none focus:border-indigo-500">
+              <option value="0" selected>Mixed (+0 to +300)</option>
+              <option value="100">Warmup (+100)</option>
+              <option value="200" selected>Sweet Spot (+200)</option>
+              <option value="300">Stretch (+300)</option>
+            </select>
+
+            <button
+              id="refreshRecsBtn"
+              class="text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition"
+            >
+              Shuffle Problems
+            </button>
+          </div>
+        </div>
+        <div id="recsList" class="space-y-3"></div>
+      </div>
+
+
+
+  <script>
+    let ratingChartInstance = null;
+    let tagsChartInstance = null;
+    let verdictChartInstance = null;
+    let ratingHistoryChartInstance = null;
+    let currentHandle = "";
+    let selectedTag = "";
+
+    const form = document.getElementById("searchForm");
+    const handleInput = document.getElementById("handleInput");
+    const statusMsg = document.getElementById("statusMsg");
+    const dashboard = document.getElementById("dashboard");
+    const offsetSelect = document.getElementById("offsetSelect");
+    const clearTagBtn = document.getElementById("clearTagBtn");
+    const activeTagName = document.getElementById("activeTagName");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const handle = handleInput.value.trim();
+      if (!handle) return;
+      currentHandle = handle;
+
+      // Reset any previously clicked weak tag when searching a new user
+      selectedTag = "";
+      clearTagBtn.classList.add("hidden");
+      clearTagBtn.classList.remove("inline-flex");
+
+      dashboard.classList.add("hidden");
+      statusMsg.classList.remove("hidden", "text-rose-400");
+      statusMsg.classList.add("text-slate-400");
+      statusMsg.textContent = `Fetching Codeforces data for "${handle}"...`;
+
+      try {
+        const offset = offsetSelect.value;
+        const [analyzeRes, recRes] = await Promise.all([
+          fetch(`/analyze/${encodeURIComponent(handle)}`),
+          fetch(`/recommend/${encodeURIComponent(handle)}?offset=${offset}`)
+        ]);
+
+        if (!analyzeRes.ok) {
+          const err = await analyzeRes.json();
+          throw new Error(err.detail || "Failed to analyze user.");
+        }
+
+        const analysis = await analyzeRes.json();
+        const recs = await recRes.json();
+
+        renderDashboard(analysis, recs);
+        statusMsg.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+      } catch (err) {
+        statusMsg.classList.remove("text-slate-400");
+        statusMsg.classList.add("text-rose-400");
+        statusMsg.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    document.querySelectorAll(".demo-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        handleInput.value = btn.dataset.handle;
+        form.requestSubmit();
+      });
+    });
+
+    async function reloadRecommendations() {
+      if (!currentHandle) return;
+      const params = new URLSearchParams({ offset: offsetSelect.value });
+      if (selectedTag) params.append("tag", selectedTag);
+
+      const res = await fetch(`/recommend/${encodeURIComponent(currentHandle)}?${params.toString()}`);
+      if (res.ok) {
+        const recs = await res.json();
+        renderRecommendations(recs);
+      }
+    }
+
+    function setTagFilter(tag) {
+      selectedTag = tag;
+      if (tag) {
+        activeTagName.textContent = tag;
+        clearTagBtn.classList.remove("hidden");
+        clearTagBtn.classList.add("inline-flex");
+      } else {
+        clearTagBtn.classList.add("hidden");
+        clearTagBtn.classList.remove("inline-flex");
+      }
+      reloadRecommendations();
+    }
+
+    document.getElementById("refreshRecsBtn").addEventListener("click", reloadRecommendations);
+    offsetSelect.addEventListener("change", reloadRecommendations);
+    clearTagBtn.addEventListener("click", () => setTagFilter(""));
+
+    function renderDashboard(data, recs) {
+      document.getElementById("statRating").textContent = data.rating;
+      document.getElementById("statMaxRating").textContent = data.max_rating;
+      document.getElementById("statRank").textContent = data.rank;
+      document.getElementById("statSolved").textContent = data.unique_solved;
+
+      // Rating History Line Chart
+      const history = data.rating_history || [];
+      const historyWrap = document.getElementById("ratingHistoryWrap");
+      const noRatingMsg = document.getElementById("noRatingMsg");
+      document.getElementById("contestCountBadge").textContent = `${history.length} rated contests`;
+
+      if (ratingHistoryChartInstance) ratingHistoryChartInstance.destroy();
+
+      if (history.length === 0) {
+        historyWrap.classList.add("hidden");
+        noRatingMsg.classList.remove("hidden");
+      } else {
+        historyWrap.classList.remove("hidden");
+        noRatingMsg.classList.add("hidden");
+
+        ratingHistoryChartInstance = new Chart(document.getElementById("ratingHistoryChart"), {
+          type: "line",
+          data: {
+            datasets: [{
+              label: "Rating",
+              data: history.map((c) => ({ x: c.timestamp, y: c.rating })),
+              borderColor: "#818cf8",
+              backgroundColor: "rgba(129, 140, 248, 0.15)",
+              borderWidth: 2,
+              pointRadius: history.length > 60 ? 0 : 3,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.25
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => history[items[0].dataIndex].contest,
+                  label: (item) => {
+                    const c = history[item.dataIndex];
+                    const sign = c.delta >= 0 ? "+" : "";
+                    return `Rating: ${c.rating} (${sign}${c.delta}) | Rank #${c.rank}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                type: "time",
+                ticks: { color: "#94a3b8", maxTicksLimit: 8 },
+                grid: { display: false }
+              },
+              y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+            }
+          }
+        });
+      }
+
+      // Rating Distribution Chart
+      if (ratingChartInstance) ratingChartInstance.destroy();
+      ratingChartInstance = new Chart(document.getElementById("ratingChart"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(data.rating_distribution),
+          datasets: [{
+            label: "Solved",
+            data: Object.values(data.rating_distribution),
+            backgroundColor: "#6366f1",
+            borderRadius: 4
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+          }
+        }
+      });
+
+      // Top Solved Tags Chart
+      if (tagsChartInstance) tagsChartInstance.destroy();
+      tagsChartInstance = new Chart(document.getElementById("tagsChart"), {
+        type: "bar",
+        data: {
+          labels: data.strong_tags.map(t => t.tag),
+          datasets: [{
+            label: "Solved",
+            data: data.strong_tags.map(t => t.solved),
+            backgroundColor: "#10b981",
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Submission Verdicts Doughnut Chart
+      const verdictMeta = {
+        OK: { label: "Accepted", color: "#10b981" },
+        WRONG_ANSWER: { label: "Wrong Answer", color: "#f43f5e" },
+        TIME_LIMIT_EXCEEDED: { label: "TLE", color: "#f59e0b" },
+        RUNTIME_ERROR: { label: "Runtime Error", color: "#a855f7" },
+        COMPILATION_ERROR: { label: "Compile Error", color: "#64748b" },
+        MEMORY_LIMIT_EXCEEDED: { label: "MLE", color: "#3b82f6" }
+      };
+
+      const verdictEntries = Object.entries(data.verdicts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      if (verdictChartInstance) verdictChartInstance.destroy();
+      verdictChartInstance = new Chart(document.getElementById("verdictChart"), {
+        type: "doughnut",
+        data: {
+          labels: verdictEntries.map(([key]) => verdictMeta[key]?.label || key),
+          datasets: [{
+            data: verdictEntries.map(([, val]) => val),
+            backgroundColor: verdictEntries.map(([key]) => verdictMeta[key]?.color || "#94a3b8"),
+            borderColor: "#0f172a",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          cutout: "65%",
+          plugins: {
+            legend: {
+              position: "right",
+              labels: { color: "#cbd5e1", boxWidth: 12, padding: 12 }
+            }
+          }
+        }
+      });
+
+      // Weak Tags Pills (clickable to filter recommendations)
+      const weakContainer = document.getElementById("weakTagsList");
+      if (data.weak_tags.length) {
+        weakContainer.innerHTML = data.weak_tags.map(t => `
+          <button
+            type="button"
+            data-tag="${t.tag}"
+            class="weak-tag-btn bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 hover:border-indigo-500 px-3 py-2 rounded-lg text-sm transition cursor-pointer text-left"
+          >
+            <span class="font-semibold text-rose-300">${t.tag}</span>
+            <span class="text-slate-400 ml-2">${t.accuracy}% accuracy (${t.solved}/${t.attempts})</span>
+          </button>
+        `).join("");
+
+        weakContainer.querySelectorAll(".weak-tag-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setTagFilter(btn.dataset.tag));
+        });
+      } else {
+        weakContainer.innerHTML = `<p class="text-slate-400 text-sm">Not enough attempts yet to identify weak tags.</p>`;
+      }
+
+      renderRecommendations(recs);
+    }
+
+    function renderRecommendations(recs) {
+      document.getElementById("recSubtitle").textContent =
+        `Target Rating: ${recs.target_rating_range} • Focus Tags: ${recs.focus_tags.join(", ")}`;
+
+      const recsList = document.getElementById("recsList");
+      if (!recs.recommended_problems.length) {
+        recsList.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">No unsolved problems found for this tag & difficulty. Try a different offset or clear the tag filter.</p>`;
+        return;
+      }
+
+      recsList.innerHTML = recs.recommended_problems.map(p => `
+        <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-950 border border-slate-800 p-4 rounded-lg hover:border-indigo-500/50 transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-white">${p.id} - ${p.name}</span>
+              <span class="text-xs bg-indigo-950 text-indigo-300 border border-indigo-800 px-2 py-0.5 rounded">${p.rating}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">${p.tags.join(" • ")}</p>
+          </div>
+          <a
+            href="${p.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
+          >
+            Solve on CF →
+          </a>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
