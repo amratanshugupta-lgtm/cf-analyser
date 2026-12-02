@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
- <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Codeforces Performance Analyzer</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codeforces Analyzer & Recommender</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,122 +22,234 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.65) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 10px 30px -15px rgba(0, 0, 0, 0.6);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-5xl mx-auto px-4 py-10">
-    <!-- Header & Search -->
-    <div class="text-center mb-8">
-      <h1 class="text-3xl font-bold text-indigo-400">Codeforces Analyzer & Recommender</h1>
-      <p class="text-slate-400 mt-1">Analyze your DSA weak spots and get tailored upsolving problems</p>
-    </div>
+<body class="bg-[#070b14] text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
-    <form id="searchForm" class="flex gap-3 max-w-xl mx-auto mb-8">
-      <input
-        id="handleInput"
-        type="text"
-        placeholder="Enter Codeforces handle (e.g., tourist)"
-        required
-        class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-indigo-500"
-      />
-      <button
-        type="submit"
-        class="bg-indigo-600 hover:bg-indigo-500 px-6 py-3 rounded-lg font-semibold transition"
+  <!-- Minimal Sticky Navbar -->
+  <nav class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="/" class="font-mono text-sm font-semibold tracking-tight text-slate-200 hover:text-white transition">
+        cf<span class="text-indigo-400">.analyzer</span>
+      </a>
+
+      <a
+        href="https://github.com/amratanshugupta-lgtm/cf-analyser"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 rounded-lg transition"
       >
-        Analyze
-      </button>
-    </form>
-    <!-- 1-Click Demo Handles -->
-    <div class="flex flex-wrap justify-center items-center gap-2 mb-8 text-sm">
-      <span class="text-slate-500">Try an example:</span>
-      <button type="button" data-handle="tourist" class="demo-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full transition">tourist</button>
-      <button type="button" data-handle="Benq" class="demo-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full transition">Benq</button>
-      <button type="button" data-handle="jiangly" class="demo-btn bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full transition">jiangly</button>
-      <button type="button" data-handle="AnShu_77" class="demo-btn bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-700 text-indigo-300 px-3 py-1 rounded-full transition">AnShu_77 (Me)</button>
+        <i data-lucide="github" class="w-3.5 h-3.5"></i>
+        <span>Source Code</span>
+      </a>
     </div>
+  </nav>
 
+  <!-- Clean Hero Section -->
+  <div class="relative overflow-hidden border-b border-slate-800/60 bg-grid-pattern">
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[620px] rounded-full bg-indigo-600/15 blur-3xl"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 pt-12 pb-10 text-center">
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+        Codeforces <span class="bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">Analyzer</span>
+      </h1>
+      <p class="text-slate-400 mt-2.5 text-sm sm:text-base">
+        Spot your weak tags. Upsolve smarter.
+      </p>
+
+      <!-- Search Bar -->
+      <form id="searchForm" class="flex flex-col sm:flex-row gap-2.5 max-w-xl mx-auto mt-7">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="handleInput"
+            type="text"
+            placeholder="Enter Codeforces handle (e.g., tourist)"
+            required
+            class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold px-6 py-3 rounded-xl shadow-lg shadow-indigo-600/25 transition inline-flex items-center justify-center gap-2"
+        >
+          <span>Analyze</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <!-- 1-Click Demo Handles -->
+      <div class="flex flex-wrap justify-center items-center gap-2 mt-5 text-xs">
+        <span class="text-slate-500 mr-1">Try:</span>
+        <button type="button" data-handle="tourist" class="demo-btn bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 px-3 py-1 rounded-full transition">tourist</button>
+        <button type="button" data-handle="Benq" class="demo-btn bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 px-3 py-1 rounded-full transition">Benq</button>
+        <button type="button" data-handle="jiangly" class="demo-btn bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 px-3 py-1 rounded-full transition">jiangly</button>
+        <button type="button" data-handle="AnShu_77" class="demo-btn bg-indigo-950/70 hover:bg-indigo-900/70 border border-indigo-700/80 text-indigo-300 px-3 py-1 rounded-full transition font-medium">AnShu_77 (Me)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
     <!-- Status / Error -->
-    <div id="statusMsg" class="text-center text-slate-400 hidden mb-6"></div>
+    <div id="statusMsg" class="text-center hidden my-10"></div>
 
-    <!-- Dashboard (Hidden until loaded) -->
-    <div id="dashboard" class="hidden space-y-8">
-      <!-- Profile Summary Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase tracking-wider">Current Rating</p>
-          <p id="statRating" class="text-2xl font-bold font-mono text-indigo-400 mt-1">-</p>
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden space-y-6">
+
+      <!-- Personalized Profile Header & Next-Rank Progress -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <img
+            id="userAvatar"
+            src=""
+            alt="Profile"
+            class="h-16 w-16 rounded-2xl object-cover border border-slate-700 bg-slate-800"
+          />
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="profileHandle" class="text-2xl font-bold tracking-tight text-white">-</h2>
+              <span id="profileRankBadge" class="text-xs font-semibold capitalize px-2.5 py-0.5 rounded-md border">-</span>
+            </div>
+            <p id="profileSubline" class="text-xs text-slate-400 mt-1.5 font-mono">-</p>
+          </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase tracking-wider">Max Rating</p>
-          <p id="statMaxRating" class="text-2xl font-bold font-mono text-emerald-400 mt-1">-</p>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase tracking-wider">Rank</p>
-          <p id="statRank" class="text-2xl font-bold capitalize text-amber-400 mt-1">-</p>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase tracking-wider">Unique Solved</p>
-          <p id="statSolved" class="text-2xl font-bold font-mono text-sky-400 mt-1">-</p>
+
+        <!-- Progress to Next Tier -->
+        <div class="w-full md:w-80 bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5">
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <span class="text-slate-400">Next Tier Progress</span>
+            <span id="nextTierLabel" class="font-mono font-semibold text-indigo-300">-</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="nextTierBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="nextTierHint" class="text-[11px] text-slate-500 mt-1.5">-</p>
         </div>
       </div>
 
-      <!-- Rating History Line Chart -->
-      <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-semibold">Contest Rating History</h2>
-          <span id="contestCountBadge" class="text-xs text-slate-400"></span>
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card p-5 rounded-2xl hover:border-slate-600/80 transition">
+          <div class="flex items-center justify-between text-slate-400">
+            <span class="text-xs font-medium uppercase tracking-wider">Current Rating</span>
+            <i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i>
+          </div>
+          <p id="statRating" class="text-3xl font-bold font-mono mt-2">-</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl hover:border-slate-600/80 transition">
+          <div class="flex items-center justify-between text-slate-400">
+            <span class="text-xs font-medium uppercase tracking-wider">Peak Rating</span>
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <p id="statMaxRating" class="text-3xl font-bold font-mono mt-2">-</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl hover:border-slate-600/80 transition">
+          <div class="flex items-center justify-between text-slate-400">
+            <span class="text-xs font-medium uppercase tracking-wider">Unique Solved</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <p id="statSolved" class="text-3xl font-bold font-mono text-emerald-400 mt-2">-</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl hover:border-slate-600/80 transition">
+          <div class="flex items-center justify-between text-slate-400">
+            <span class="text-xs font-medium uppercase tracking-wider">Acceptance Rate</span>
+            <i data-lucide="target" class="w-4 h-4 text-sky-400"></i>
+          </div>
+          <p id="statAccRate" class="text-3xl font-bold font-mono text-sky-400 mt-2">-</p>
+        </div>
+      </div>
+
+      <!-- Contest Rating History -->
+      <div class="glass-card p-5 sm:p-6 rounded-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trending-up" class="w-4 h-4 text-indigo-400"></i>
+            <h2 class="text-base font-semibold text-white">Contest Rating Trajectory</h2>
+          </div>
+          <span id="contestCountBadge" class="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-md"></span>
         </div>
         <div id="ratingHistoryWrap" class="h-64">
           <canvas id="ratingHistoryChart"></canvas>
         </div>
         <p id="noRatingMsg" class="hidden text-sm text-slate-400 text-center py-10">
-          No rated contests found for this handle yet.
+          No rated contests recorded for this handle yet.
         </p>
       </div>
 
-      <!-- Charts -->
+      <!-- Difficulty & Strong Tags Charts -->
       <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-          <h2 class="text-lg font-semibold mb-4">Problems Solved by Rating</h2>
+        <div class="glass-card p-5 sm:p-6 rounded-2xl">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-400"></i>
+            <h2 class="text-base font-semibold text-white">Solved by Problem Rating</h2>
+          </div>
           <canvas id="ratingChart"></canvas>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-          <h2 class="text-lg font-semibold mb-4">Top Solved Tags</h2>
+
+        <div class="glass-card p-5 sm:p-6 rounded-2xl">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
+            <h2 class="text-base font-semibold text-white">Strongest Algorithm Tags</h2>
+          </div>
           <canvas id="tagsChart"></canvas>
         </div>
       </div>
 
-     <!-- Verdicts Chart + Weak Tags side-by-side -->
+      <!-- Verdicts + Weakest Tags -->
       <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-          <h2 class="text-lg font-semibold mb-4">Submission Verdicts</h2>
-          <div class="max-h-64 flex justify-center">
+        <div class="glass-card p-5 sm:p-6 rounded-2xl">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-sky-400"></i>
+            <h2 class="text-base font-semibold text-white">Submission Verdict Breakdown</h2>
+          </div>
+          <div class="max-h-60 flex justify-center">
             <canvas id="verdictChart"></canvas>
           </div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-          <h2 class="text-lg font-semibold mb-3">Weakest Tags (Lowest Accuracy)</h2>
-          <p class="text-xs text-slate-400 mb-4">Topics with at least 3 attempts, ranked by lowest solve rate.</p>
-          <div id="weakTagsList" class="flex flex-wrap gap-3"></div>
+        <div class="glass-card p-5 sm:p-6 rounded-2xl">
+          <div class="flex items-center gap-2 mb-1">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i>
+            <h2 class="text-base font-semibold text-white">Weakest Tags (Click to Filter)</h2>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Topics with 3+ attempts sorted by lowest solve accuracy.</p>
+          <div id="weakTagsList" class="flex flex-wrap gap-2.5"></div>
         </div>
       </div>
 
-      <!-- Recommended Problems -->
-      <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <!-- Recommended Upsolving Problems -->
+      <div class="glass-card p-5 sm:p-6 rounded-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
           <div>
-            <h2 class="text-lg font-semibold">Recommended Upsolving Problems</h2>
-            <p id="recSubtitle" class="text-sm text-slate-400"></p>
+            <div class="flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i>
+              <h2 class="text-base font-semibold text-white">Recommended Upsolving Problems</h2>
+            </div>
+            <p id="recSubtitle" class="text-xs text-slate-400 mt-1 font-mono"></p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Active Tag Pill (hidden until a weak tag is clicked) -->
-            <button id="clearTagBtn" type="button" class="hidden items-center gap-1 bg-indigo-950 border border-indigo-600 text-indigo-300 text-xs px-3 py-1.5 rounded-lg hover:bg-indigo-900 transition">
-              Tag: <span id="activeTagName" class="font-semibold"></span> ✕
+            <button id="clearTagBtn" type="button" class="hidden items-center gap-1.5 bg-indigo-950 border border-indigo-500 text-indigo-200 text-xs px-3 py-1.5 rounded-lg hover:bg-indigo-900 transition">
+              <span>Topic: <strong id="activeTagName"></strong></span>
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
 
-            <!-- Difficulty Offset Dropdown -->
-            <select id="offsetSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg focus:outline-none focus:border-indigo-500">
+            <select id="offsetSelect" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg focus:outline-none focus:border-indigo-500">
               <option value="0" selected>Mixed (+0 to +300)</option>
               <option value="100">Warmup (+100)</option>
               <option value="200">Sweet Spot (+200)</option>
@@ -145,22 +258,27 @@
 
             <button
               id="refreshRecsBtn"
-              class="text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition"
+              class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2 rounded-lg transition"
             >
-              Shuffle Problems
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span>Shuffle</span>
             </button>
           </div>
         </div>
+
         <div id="recsList" class="space-y-3"></div>
       </div>
 
-      </div>
+    </div>
+  </main>
 
- <footer class="mt-14 pt-6 border-t border-slate-900 text-center text-xs text-slate-500">
-   Built with FastAPI, Tailwind CSS & Chart.js • Data powered by the official Codeforces API
- </footer>
+  <footer class="border-t border-slate-900 mt-12 py-6 text-center text-xs text-slate-500">
+    Built with FastAPI, Tailwind CSS & Chart.js • Powered by the official Codeforces API
+  </footer>
 
   <script>
+    lucide.createIcons();
+
     let ratingChartInstance = null;
     let tagsChartInstance = null;
     let verdictChartInstance = null;
@@ -176,28 +294,58 @@
     const clearTagBtn = document.getElementById("clearTagBtn");
     const activeTagName = document.getElementById("activeTagName");
 
+    function getRankTheme(rating) {
+      if (typeof rating !== "number" || rating < 1200) {
+        return { text: "text-slate-300", badge: "bg-slate-800/80 text-slate-300 border-slate-700", nextName: "Pupil", nextRating: 1200, prevRating: 0 };
+      }
+      if (rating < 1400) {
+        return { text: "text-emerald-400", badge: "bg-emerald-950/80 text-emerald-300 border-emerald-700/70", nextName: "Specialist", nextRating: 1400, prevRating: 1200 };
+      }
+      if (rating < 1600) {
+        return { text: "text-cyan-400", badge: "bg-cyan-950/80 text-cyan-300 border-cyan-700/70", nextName: "Expert", nextRating: 1600, prevRating: 1400 };
+      }
+      if (rating < 1900) {
+        return { text: "text-blue-400", badge: "bg-blue-950/80 text-blue-300 border-blue-700/70", nextName: "Candidate Master", nextRating: 1900, prevRating: 1600 };
+      }
+      if (rating < 2100) {
+        return { text: "text-violet-400", badge: "bg-violet-950/80 text-violet-300 border-violet-700/70", nextName: "Master", nextRating: 2100, prevRating: 1900 };
+      }
+      if (rating < 2400) {
+        return { text: "text-amber-400", badge: "bg-amber-950/80 text-amber-300 border-amber-700/70", nextName: "Grandmaster", nextRating: 2400, prevRating: 2100 };
+      }
+      return { text: "text-rose-500", badge: "bg-rose-950/80 text-rose-300 border-rose-700/70", nextName: "Peak Tier", nextRating: null, prevRating: 2400 };
+    }
+
+    function getProblemBadgeClass(rating) {
+      if (rating < 1200) return "bg-slate-800 text-slate-300 border-slate-700";
+      if (rating < 1400) return "bg-emerald-950/80 text-emerald-300 border-emerald-800";
+      if (rating < 1600) return "bg-cyan-950/80 text-cyan-300 border-cyan-800";
+      if (rating < 1900) return "bg-blue-950/80 text-blue-300 border-blue-800";
+      if (rating < 2100) return "bg-violet-950/80 text-violet-300 border-violet-800";
+      if (rating < 2400) return "bg-amber-950/80 text-amber-300 border-amber-800";
+      return "bg-rose-950/80 text-rose-300 border-rose-800";
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const handle = handleInput.value.trim();
       if (!handle) return;
       currentHandle = handle;
 
-      // Reset any previously clicked weak tag when searching a new user
       selectedTag = "";
       clearTagBtn.classList.add("hidden");
       clearTagBtn.classList.remove("inline-flex");
 
       dashboard.classList.add("hidden");
-      statusMsg.classList.remove("hidden", "text-rose-400");
-      statusMsg.classList.add("text-slate-400");
+      statusMsg.classList.remove("hidden");
       statusMsg.innerHTML = `
-     <span class="inline-flex items-center gap-2.5 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-full text-sm text-slate-300">
-       <svg class="animate-spin h-4 w-4 text-indigo-400" viewBox="0 0 24 24" fill="none">
-         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-       </svg>
-       Fetching Codeforces data for <strong class="text-white">${handle}</strong>...
-     </span>`;
+        <span class="inline-flex items-center gap-2.5 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-full text-sm text-slate-300 shadow-lg">
+          <svg class="animate-spin h-4 w-4 text-indigo-400" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          Analyzing submissions for <strong class="text-white">${handle}</strong>...
+        </span>`;
 
       try {
         const offset = offsetSelect.value;
@@ -218,9 +366,10 @@
         statusMsg.classList.add("hidden");
         dashboard.classList.remove("hidden");
       } catch (err) {
-        statusMsg.classList.remove("text-slate-400");
-        statusMsg.classList.add("text-rose-400");
-        statusMsg.textContent = `Error: ${err.message}`;
+        statusMsg.innerHTML = `
+          <div class="inline-flex items-center gap-2 bg-rose-950/70 border border-rose-800 text-rose-300 px-4 py-2.5 rounded-xl text-sm">
+            <span>Error: ${err.message}</span>
+          </div>`;
       }
     });
 
@@ -244,57 +393,85 @@
     }
 
     function setTagFilter(tag) {
-   selectedTag = tag;
-   if (tag) {
-     activeTagName.textContent = tag;
-     clearTagBtn.classList.remove("hidden");
-     clearTagBtn.classList.add("inline-flex");
-   } else {
-     clearTagBtn.classList.add("hidden");
-     clearTagBtn.classList.remove("inline-flex");
-   }
+      selectedTag = tag;
+      if (tag) {
+        activeTagName.textContent = tag;
+        clearTagBtn.classList.remove("hidden");
+        clearTagBtn.classList.add("inline-flex");
+      } else {
+        clearTagBtn.classList.add("hidden");
+        clearTagBtn.classList.remove("inline-flex");
+      }
 
-   document.querySelectorAll(".weak-tag-btn").forEach((btn) => {
-     const isActive = btn.dataset.tag === tag;
-     btn.className = isActive
-       ? "weak-tag-btn bg-indigo-950 border border-indigo-500 ring-1 ring-indigo-500/40 px-3 py-2 rounded-lg text-sm transition cursor-pointer text-left"
-       : "weak-tag-btn bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 hover:border-indigo-500 px-3 py-2 rounded-lg text-sm transition cursor-pointer text-left";
-   });
+      document.querySelectorAll(".weak-tag-btn").forEach((btn) => {
+        const isActive = btn.dataset.tag === tag;
+        btn.className = isActive
+          ? "weak-tag-btn bg-indigo-950 border border-indigo-400 ring-2 ring-indigo-500/30 px-3 py-2 rounded-xl text-xs transition cursor-pointer text-left"
+          : "weak-tag-btn bg-rose-950/50 hover:bg-rose-950/80 border border-rose-800/60 hover:border-rose-600 px-3 py-2 rounded-xl text-xs transition cursor-pointer text-left";
+      });
 
-   reloadRecommendations();
- }
+      reloadRecommendations();
+    }
 
     document.getElementById("refreshRecsBtn").addEventListener("click", reloadRecommendations);
     offsetSelect.addEventListener("change", reloadRecommendations);
     clearTagBtn.addEventListener("click", () => setTagFilter(""));
 
-    function getCfRankColor(rating) {
-   if (!rating || rating < 1200) return "text-slate-400";      // Newbie
-   if (rating < 1400) return "text-emerald-400";               // Pupil
-   if (rating < 1600) return "text-cyan-400";                  // Specialist
-   if (rating < 1900) return "text-blue-400";                  // Expert
-   if (rating < 2100) return "text-violet-400";                // Candidate Master
-   if (rating < 2400) return "text-amber-400";                 // Master / IM
-   return "text-rose-500";                                     // Grandmaster+
- }
+    function renderDashboard(data, recs) {
+      const theme = getRankTheme(data.rating);
+      const maxTheme = getRankTheme(data.max_rating);
 
- function renderDashboard(data, recs) {
-   const rankColor = getCfRankColor(data.rating);
-   const maxRankColor = getCfRankColor(data.max_rating);
+      // Profile Banner
+      const avatarEl = document.getElementById("userAvatar");
+      avatarEl.src = data.avatar || "https://userpic.codeforces.org/no-title.jpg";
+      document.getElementById("profileHandle").textContent = data.handle;
 
-   const ratingEl = document.getElementById("statRating");
-   ratingEl.textContent = data.rating;
-   ratingEl.className = `text-2xl font-bold font-mono mt-1 ${rankColor}`;
+      const rankBadge = document.getElementById("profileRankBadge");
+      rankBadge.textContent = data.rank;
+      rankBadge.className = `text-xs font-semibold capitalize px-2.5 py-0.5 rounded-md border ${theme.badge}`;
 
-   const maxRatingEl = document.getElementById("statMaxRating");
-   maxRatingEl.textContent = data.max_rating;
-   maxRatingEl.className = `text-2xl font-bold font-mono mt-1 ${maxRankColor}`;
+      const acceptedCount = data.verdicts?.OK || 0;
+      const accRate = data.total_submissions > 0
+        ? ((acceptedCount / data.total_submissions) * 100).toFixed(1)
+        : "0.0";
 
-   const rankEl = document.getElementById("statRank");
-   rankEl.textContent = data.rank;
-   rankEl.className = `text-2xl font-bold capitalize mt-1 ${rankColor}`;
+      document.getElementById("profileSubline").textContent =
+        `${data.total_submissions} total submissions • ${acceptedCount} accepted • ${data.unique_solved} unique problems`;
 
-   document.getElementById("statSolved").textContent = data.unique_solved;
+      // Progress Bar to Next Tier
+      const nextLabel = document.getElementById("nextTierLabel");
+      const nextBar = document.getElementById("nextTierBar");
+      const nextHint = document.getElementById("nextTierHint");
+
+      if (typeof data.rating !== "number") {
+        nextLabel.textContent = "Unrated";
+        nextBar.style.width = "10%";
+        nextHint.textContent = "Participate in a rated contest to unlock tier tracking.";
+      } else if (theme.nextRating) {
+        const span = theme.nextRating - theme.prevRating;
+        const earned = Math.max(0, data.rating - theme.prevRating);
+        const pct = Math.min(100, Math.round((earned / span) * 100));
+        const diff = theme.nextRating - data.rating;
+        nextLabel.textContent = `${data.rating} / ${theme.nextRating}`;
+        nextBar.style.width = `${pct}%`;
+        nextHint.textContent = `${diff} rating points away from ${theme.nextName}`;
+      } else {
+        nextLabel.textContent = `${data.rating} (GM+)`;
+        nextBar.style.width = "100%";
+        nextHint.textContent = "Competing at the highest Codeforces tier.";
+      }
+
+      // 4 KPI Cards
+      const statRating = document.getElementById("statRating");
+      statRating.textContent = data.rating;
+      statRating.className = `text-3xl font-bold font-mono mt-2 ${theme.text}`;
+
+      const statMax = document.getElementById("statMaxRating");
+      statMax.textContent = data.max_rating;
+      statMax.className = `text-3xl font-bold font-mono mt-2 ${maxTheme.text}`;
+
+      document.getElementById("statSolved").textContent = data.unique_solved;
+      document.getElementById("statAccRate").textContent = `${accRate}%`;
 
       // Rating History Line Chart
       const history = data.rating_history || [];
@@ -318,7 +495,7 @@
               label: "Rating",
               data: history.map((c) => ({ x: c.timestamp, y: c.rating })),
               borderColor: "#818cf8",
-              backgroundColor: "rgba(129, 140, 248, 0.15)",
+              backgroundColor: "rgba(99, 102, 241, 0.14)",
               borderWidth: 2,
               pointRadius: history.length > 60 ? 0 : 3,
               pointHoverRadius: 5,
@@ -338,7 +515,7 @@
                   label: (item) => {
                     const c = history[item.dataIndex];
                     const sign = c.delta >= 0 ? "+" : "";
-                    return `Rating: ${c.rating} (${sign}${c.delta}) | Rank #${c.rank}`;
+                    return `Rating: ${c.rating} (${sign}${c.delta}) • Rank #${c.rank}`;
                   }
                 }
               }
@@ -349,13 +526,13 @@
                 ticks: { color: "#94a3b8", maxTicksLimit: 8 },
                 grid: { display: false }
               },
-              y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+              y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(30, 41, 59, 0.8)" } }
             }
           }
         });
       }
 
-      // Rating Distribution Chart
+      // Rating Distribution Bar Chart
       if (ratingChartInstance) ratingChartInstance.destroy();
       ratingChartInstance = new Chart(document.getElementById("ratingChart"), {
         type: "bar",
@@ -365,14 +542,14 @@
             label: "Solved",
             data: Object.values(data.rating_distribution),
             backgroundColor: "#6366f1",
-            borderRadius: 4
+            borderRadius: 6
           }]
         },
         options: {
           plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: "#94a3b8" }, grid: { display: false } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(30, 41, 59, 0.8)" } }
           }
         }
       });
@@ -387,20 +564,20 @@
             label: "Solved",
             data: data.strong_tags.map(t => t.solved),
             backgroundColor: "#10b981",
-            borderRadius: 4
+            borderRadius: 6
           }]
         },
         options: {
           indexAxis: "y",
           plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(30, 41, 59, 0.8)" } },
             y: { ticks: { color: "#94a3b8" }, grid: { display: false } }
           }
         }
       });
 
-      // Submission Verdicts Doughnut Chart
+      // Verdicts Doughnut Chart
       const verdictMeta = {
         OK: { label: "Accepted", color: "#10b981" },
         WRONG_ANSWER: { label: "Wrong Answer", color: "#f43f5e" },
@@ -427,7 +604,7 @@
           }]
         },
         options: {
-          cutout: "65%",
+          cutout: "66%",
           plugins: {
             legend: {
               position: "right",
@@ -437,17 +614,17 @@
         }
       });
 
-      // Weak Tags Pills (clickable to filter recommendations)
+      // Weak Tags Pills
       const weakContainer = document.getElementById("weakTagsList");
       if (data.weak_tags.length) {
         weakContainer.innerHTML = data.weak_tags.map(t => `
           <button
             type="button"
             data-tag="${t.tag}"
-            class="weak-tag-btn bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 hover:border-indigo-500 px-3 py-2 rounded-lg text-sm transition cursor-pointer text-left"
+            class="weak-tag-btn bg-rose-950/50 hover:bg-rose-950/80 border border-rose-800/60 hover:border-rose-600 px-3 py-2 rounded-xl text-xs transition cursor-pointer text-left"
           >
             <span class="font-semibold text-rose-300">${t.tag}</span>
-            <span class="text-slate-400 ml-2">${t.accuracy}% accuracy (${t.solved}/${t.attempts})</span>
+            <span class="font-mono text-slate-400 ml-1.5">${t.accuracy}% (${t.solved}/${t.attempts})</span>
           </button>
         `).join("");
 
@@ -459,37 +636,48 @@
       }
 
       renderRecommendations(recs);
+      lucide.createIcons();
     }
 
     function renderRecommendations(recs) {
+      const activeFocus = selectedTag ? selectedTag : recs.focus_tags.join(", ");
       document.getElementById("recSubtitle").textContent =
-        `Target Rating: ${recs.target_rating_range} • Focus Tags: ${recs.focus_tags.join(", ")}`;
+        `Target Window: ${recs.target_rating_range} • Focus: ${activeFocus}`;
 
       const recsList = document.getElementById("recsList");
       if (!recs.recommended_problems.length) {
-        recsList.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">No unsolved problems found for this tag & difficulty. Try a different offset or clear the tag filter.</p>`;
+        recsList.innerHTML = `<p class="text-sm text-slate-400 py-6 text-center">No unsolved problems found for this tag & difficulty. Try another offset or clear the tag filter.</p>`;
         return;
       }
 
-      recsList.innerHTML = recs.recommended_problems.map(p => `
-        <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-950 border border-slate-800 p-4 rounded-lg hover:border-indigo-500/50 transition">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-white">${p.id} - ${p.name}</span>
-              <span class="text-xs bg-indigo-950 text-indigo-300 border border-indigo-800 px-2 py-0.5 rounded">${p.rating}</span>
+      recsList.innerHTML = recs.recommended_problems.map(p => {
+        const badgeClass = getProblemBadgeClass(p.rating);
+        return `
+          <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-950/80 border border-slate-800/90 hover:border-indigo-500/50 p-4 rounded-xl transition">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded border ${badgeClass}">${p.rating}</span>
+                <span class="font-semibold text-white">${p.id} — ${p.name}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                ${p.tags.map(t => `<span class="text-[11px] bg-slate-900 text-slate-400 border border-slate-800 px-2 py-0.5 rounded-md">${t}</span>`).join("")}
+              </div>
             </div>
-            <p class="text-xs text-slate-400 mt-1">${p.tags.join(" • ")}</p>
+
+            <a
+              href="${p.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition"
+            >
+              <span>Solve</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
           </div>
-          <a
-            href="${p.url}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition"
-          >
-            Solve on CF →
-          </a>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      lucide.createIcons();
     }
   </script>
 </body>

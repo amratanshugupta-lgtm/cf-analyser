@@ -102,6 +102,7 @@ def analyze_user(handle: str):
         "handle": user_info.get("handle"),
         "rating": user_info.get("rating", "Unrated"),
         "max_rating": user_info.get("maxRating", "Unrated"),
+        "avatar": user_info.get("titlePhoto", ""),
         "rank": user_info.get("rank", "unrated"),
         "total_submissions": len(submissions),
         "unique_solved": len(solved_problems),
@@ -141,7 +142,7 @@ def recommend_problems(handle: str, count: int = 5, offset: int = 200, tag: Opti
 
     # 3. Set target rating range: current rating to +200 (default 800-1000 if unrated)
     raw_rating = analysis["rating"]
-    base_rating = raw_rating or 800
+    base_rating = raw_rating if isinstance(raw_rating, int) else 800
     if offset == 0:
         min_rating = max(800, base_rating)
         max_rating = max(1100, base_rating + 300)
