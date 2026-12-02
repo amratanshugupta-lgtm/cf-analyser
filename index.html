@@ -1,10 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Codeforces Performance Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 </head>
@@ -48,20 +62,20 @@
       <!-- Profile Summary Cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase">Current Rating</p>
-          <p id="statRating" class="text-2xl font-bold text-indigo-400 mt-1">-</p>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Current Rating</p>
+          <p id="statRating" class="text-2xl font-bold font-mono text-indigo-400 mt-1">-</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase">Max Rating</p>
-          <p id="statMaxRating" class="text-2xl font-bold text-emerald-400 mt-1">-</p>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Max Rating</p>
+          <p id="statMaxRating" class="text-2xl font-bold font-mono text-emerald-400 mt-1">-</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase">Rank</p>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Rank</p>
           <p id="statRank" class="text-2xl font-bold capitalize text-amber-400 mt-1">-</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-          <p class="text-xs text-slate-400 uppercase">Unique Solved</p>
-          <p id="statSolved" class="text-2xl font-bold text-sky-400 mt-1">-</p>
+          <p class="text-xs text-slate-400 uppercase tracking-wider">Unique Solved</p>
+          <p id="statSolved" class="text-2xl font-bold font-mono text-sky-400 mt-1">-</p>
         </div>
       </div>
 
@@ -125,7 +139,7 @@
             <select id="offsetSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg focus:outline-none focus:border-indigo-500">
               <option value="0" selected>Mixed (+0 to +300)</option>
               <option value="100">Warmup (+100)</option>
-              <option value="200" selected>Sweet Spot (+200)</option>
+              <option value="200">Sweet Spot (+200)</option>
               <option value="300">Stretch (+300)</option>
             </select>
 
@@ -140,7 +154,11 @@
         <div id="recsList" class="space-y-3"></div>
       </div>
 
+      </div>
 
+ <footer class="mt-14 pt-6 border-t border-slate-900 text-center text-xs text-slate-500">
+   Built with FastAPI, Tailwind CSS & Chart.js • Data powered by the official Codeforces API
+ </footer>
 
   <script>
     let ratingChartInstance = null;
@@ -172,7 +190,14 @@
       dashboard.classList.add("hidden");
       statusMsg.classList.remove("hidden", "text-rose-400");
       statusMsg.classList.add("text-slate-400");
-      statusMsg.textContent = `Fetching Codeforces data for "${handle}"...`;
+      statusMsg.innerHTML = `
+     <span class="inline-flex items-center gap-2.5 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-full text-sm text-slate-300">
+       <svg class="animate-spin h-4 w-4 text-indigo-400" viewBox="0 0 24 24" fill="none">
+         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+       </svg>
+       Fetching Codeforces data for <strong class="text-white">${handle}</strong>...
+     </span>`;
 
       try {
         const offset = offsetSelect.value;
@@ -219,27 +244,57 @@
     }
 
     function setTagFilter(tag) {
-      selectedTag = tag;
-      if (tag) {
-        activeTagName.textContent = tag;
-        clearTagBtn.classList.remove("hidden");
-        clearTagBtn.classList.add("inline-flex");
-      } else {
-        clearTagBtn.classList.add("hidden");
-        clearTagBtn.classList.remove("inline-flex");
-      }
-      reloadRecommendations();
-    }
+   selectedTag = tag;
+   if (tag) {
+     activeTagName.textContent = tag;
+     clearTagBtn.classList.remove("hidden");
+     clearTagBtn.classList.add("inline-flex");
+   } else {
+     clearTagBtn.classList.add("hidden");
+     clearTagBtn.classList.remove("inline-flex");
+   }
+
+   document.querySelectorAll(".weak-tag-btn").forEach((btn) => {
+     const isActive = btn.dataset.tag === tag;
+     btn.className = isActive
+       ? "weak-tag-btn bg-indigo-950 border border-indigo-500 ring-1 ring-indigo-500/40 px-3 py-2 rounded-lg text-sm transition cursor-pointer text-left"
+       : "weak-tag-btn bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 hover:border-indigo-500 px-3 py-2 rounded-lg text-sm transition cursor-pointer text-left";
+   });
+
+   reloadRecommendations();
+ }
 
     document.getElementById("refreshRecsBtn").addEventListener("click", reloadRecommendations);
     offsetSelect.addEventListener("change", reloadRecommendations);
     clearTagBtn.addEventListener("click", () => setTagFilter(""));
 
-    function renderDashboard(data, recs) {
-      document.getElementById("statRating").textContent = data.rating;
-      document.getElementById("statMaxRating").textContent = data.max_rating;
-      document.getElementById("statRank").textContent = data.rank;
-      document.getElementById("statSolved").textContent = data.unique_solved;
+    function getCfRankColor(rating) {
+   if (!rating || rating < 1200) return "text-slate-400";      // Newbie
+   if (rating < 1400) return "text-emerald-400";               // Pupil
+   if (rating < 1600) return "text-cyan-400";                  // Specialist
+   if (rating < 1900) return "text-blue-400";                  // Expert
+   if (rating < 2100) return "text-violet-400";                // Candidate Master
+   if (rating < 2400) return "text-amber-400";                 // Master / IM
+   return "text-rose-500";                                     // Grandmaster+
+ }
+
+ function renderDashboard(data, recs) {
+   const rankColor = getCfRankColor(data.rating);
+   const maxRankColor = getCfRankColor(data.max_rating);
+
+   const ratingEl = document.getElementById("statRating");
+   ratingEl.textContent = data.rating;
+   ratingEl.className = `text-2xl font-bold font-mono mt-1 ${rankColor}`;
+
+   const maxRatingEl = document.getElementById("statMaxRating");
+   maxRatingEl.textContent = data.max_rating;
+   maxRatingEl.className = `text-2xl font-bold font-mono mt-1 ${maxRankColor}`;
+
+   const rankEl = document.getElementById("statRank");
+   rankEl.textContent = data.rank;
+   rankEl.className = `text-2xl font-bold capitalize mt-1 ${rankColor}`;
+
+   document.getElementById("statSolved").textContent = data.unique_solved;
 
       // Rating History Line Chart
       const history = data.rating_history || [];
